@@ -1,0 +1,24 @@
+圣诞树 · 手机手势速开版 V3
+2026-12-24
+
+访问 fast.html?v=3 将在载入场景时准备手势文件。若浏览器开启省流量模式且支持对应接口，将等到点击后下载。直接访问 fast.html 时不会预加载。
+点击「开启手势」或底部「手势」才会请求使用相机。点击「关闭」会停止相机。
+显示「模型已就绪」后，点「手势」并允许使用前置相机，保持页面在前台。识别期间请让一只手完整入镜。
+张掌散开，握拳聚合。散开后向上、下、左、右小幅移动手掌，画面随之旋转。手掌移回预览中央即可停住。
+抓图前可在「设置」里添加照片。小亮点跟着拇指和食指的中点移动，金圈标出当前目标。两指捏合抓图，保持捏合可拖动，张掌松开放回。底部也可以点「抓图」。
+通过「设置」顶部的「手势灵敏度」调节转向和拖动速度，默认 1.0 倍。手势移动偏慢可试 1.3 倍，容易转过头可试 0.8 倍。
+默认不需要等待手势文件载入即可使用触控。手势下载停顿后仍可重试，保留已通过校验的分段。
+已经缓存 V2 文件时，按浏览器缓存中仍需传输的大小，优先复用同源文件。浏览器可能清理缓存，换浏览器或无痕模式可能需重新下载。
+冷启动选用轻量模型。对小幅度动作，如指尖捏合，轻量模型的定位精度可能略低。保留原试用版 index.html?v=2 作为对照。
+
+来源与改动
+  本页为 Hwescon/christmas-tree-v17.6 的个人试用副本，根页面与原试用页未改。项目来源及原有组件授权说明见 README.txt。
+  Three.js r160 及场景模块使用 esbuild 打包。许可证见 assets/THREE-LICENSE.txt。
+  MediaPipe Tasks Vision 0.10.3、模型及引擎相关许可见 assets/MEDIAPIPE-LICENSE.txt。
+  轻量模型由 Google MediaPipe Hands Lite 两个组件本地组装。对手掌检测器补充正式任务包相同输入输出格式的 TFLite 元数据和 labels.txt，保留轻量模型的权重与算子。另一个组件为自带元数据的轻量手部关键点模型，按原字节使用。
+  轻量模型包 SHA-256 6351e1f131d03896dccb8dae061b54d860a35778cba1ebae34b7a79f763d525a
+  https://storage.googleapis.com/mediapipe-assets/modules/palm_detection/palm_detection_lite.tflite?generation=1782183643309056
+  https://storage.googleapis.com/mediapipe-assets/tasks/testdata/vision/hand_landmark_lite.tflite?generation=1782184783517240
+  https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20%28Lite_Full%29%20with%20Fairness%20Oct%202021.pdf
+  运行时引擎沿用 V2 原始字节。新模型和引擎以 gzip 压缩后各分三段，支持版本化校验与缓存。
+
