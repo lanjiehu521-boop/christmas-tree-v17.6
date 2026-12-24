@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#050505"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHRleHQgeD0iMzIiIHk9IjU0IiBmb250LXNpemU9IjU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn46EPC90ZXh0Pjwvc3ZnPg=="><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no"><title>圣诞树 · 手机手势试用版</title><style>/* ================= 1. 基础设置 ================= */body { margin: 0; overflow: hidden; background-color: #050505; font-family: 'Microsoft YaHei', 'Songti SC', serif; }
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#050505"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHRleHQgeD0iMzIiIHk9IjU0IiBmb250LXNpemU9IjU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn46EPC90ZXh0Pjwvc3ZnPg=="><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no"><title>圣诞树 · 手机手势试用版 V2</title><style>/* ================= 1. 基础设置 ================= */body { margin: 0; overflow: hidden; background-color: #050505; font-family: 'Microsoft YaHei', 'Songti SC', serif; }
         #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
         
         /* ================= 2. UI 视觉 (V17.6.3 原版样式) ================= */:root {
@@ -224,6 +224,13 @@
   #title-container {top:2%}
 }
 
+
+#webcam-wrapper[data-state="loading"]::after {
+  content:''; position:absolute; bottom:0; left:0; width:var(--progress,0%);
+  height:3px; background:#ffe1a2; transition:width .14s ease-out;
+}
+#webcam-wrapper[data-state="loading"] #cam-msg {font-variant-numeric:tabular-nums; padding-bottom:6px}
+#gesture-hint {font-variant-numeric:tabular-nums; text-align:center}
 
 </style></head><body><!-- 基于 Hwescon/christmas-tree-v17.6 的独立调试副本，来源和改动见 README.txt。 --><script>setTimeout(function(){var t=document.querySelector('#loader .loader-text');if(t)t.textContent='启动较慢，请用 Safari 打开并检查网络';},18000)</script><div id="loader"><div class="spinner"></div><div class="loader-text">点亮圣诞树…</div></div><div id="canvas-container"></div><div id="title-container"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">👁 隐藏界面</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div> 
                 <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig()"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig()" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig()"><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig()"><input type="color" id="color-picker" value="#fceea7" oninput="updateTextConfig()" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">装饰密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (背景)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">⚡ 重置场景</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">开启手势</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper" data-state="idle"><video id="webcam-video" playsinline webkit-playsinline muted></video><div id="cam-status"></div><div id="cam-msg" role="status" aria-live="polite"></div><button id="cam-retry" class="cam-retry show">开启手势</button></div><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空所有</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
@@ -493,14 +500,15 @@ let activeGesture='', candidate='', votes=0, noHand=0, lastUserAction=-Infinity;
 let lastFingerText='', detail='', assetProblem=false;
 function refreshHint(){
     const mode=STATE.mode==='TREE'?'聚合':STATE.mode==='SCATTER'?'散开':'抓图';
-    const info=phase==='idle'?(IS_MOBILE?'单指旋转 · 双指缩放':'拖动旋转 · 可开启手势'):
+    const info=phase==='idle'?(IS_MOBILE?'单指旋转 · 双指缩放　V2':'拖动旋转 · 可开启手势'):
         phase==='error'?detail:phase==='tracking'?(lastFingerText||'已识别到手') :
         phase==='ready'?'识别已就绪，请完整露出一只手':detail;
     const el=byId('gesture-hint'), msg=mode+'　·　'+info;
     if(el.textContent!==msg) el.textContent=msg;
 }
 function status(next, message, tip=''){
-    phase=next; detail=tip||message; preview.dataset.state=next;
+    phase=next; detail=tip||message;
+    if(!message.includes('%'))preview.style.removeProperty('--progress'); preview.dataset.state=next;
     const on=next!=='idle' && next!=='error';
     byId('cam-msg').textContent=message;
     retry.textContent=next==='error'?'重试手势':'开启手势';
@@ -533,11 +541,182 @@ function timeout(promise,ms,onLate){
         },err=>{clearTimeout(alarm);if(!overdue)reject(err)});
     });
 }
+const assetList={"model":{"length":7819105,"sha256":"fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1","size":5813795,"parts":[["00-af39af8669.bin",262144,"af39af8669de254f3c3f7aef074da1f29786e878b30800a1a87cbf43bfd7c8c1"],["01-fbffad0bef.bin",262144,"fbffad0befcde680ce18eff3008a9ce7c8caa90f3d549d96af20cd733409bac2"],["02-bb935eb01e.bin",262144,"bb935eb01e1c0ec9ed779f05039dd13f48c6d4e84fce8a4ceedeba1abe8eb8e9"],["03-e250a89d2d.bin",262144,"e250a89d2deaed2f01cf6df728b50b8e4baedaad32d0466d8025dfc59999da95"],["04-6a0874fdbd.bin",262144,"6a0874fdbdb146bb566821a839b8d24419082ba9dd656a1e0b3199c49f397c5f"],["05-05170b7912.bin",262144,"05170b791248972be688f6e2d233e5116aa73577b9f278fb8fde5ece795e1b5c"],["06-6d7bbccb7b.bin",262144,"6d7bbccb7b420800fa86a154fcd5ae6ecf79e6449bd5e53ef9f92d713cb95157"],["07-03c9b93c50.bin",262144,"03c9b93c50f20723e7c14c6b8c02be1360b44381b3f481702b7ac855cbeaf5ec"],["08-de2116b280.bin",262144,"de2116b2808e92c5eb76f9cb1196b9cee38949eb7429374b82ca6fec7a3a8ec8"],["09-bf7914495e.bin",262144,"bf7914495e3b34b4e10c1a3a46740ab0b5abe611fbd6036d692f0fdabaa1f045"],["10-fc2d2dd53d.bin",262144,"fc2d2dd53d164a025c2b50b62c8ff03defd9ba4843d8fd811e6cf0e8dea54989"],["11-9588450553.bin",262144,"9588450553f5600f6375d3172975635c361249ba8c3417fcf581c659945cde1e"],["12-342fcbf38d.bin",262144,"342fcbf38db4a19d35dd10497d1164ee7eb83d7838cb3ac243ac31c56938470f"],["13-5a44cb212c.bin",262144,"5a44cb212c6e27cb7b4065cfbf10c5ec5edb743c7aba07ae5d8a2832c9e86a1f"],["14-cc264cd6eb.bin",262144,"cc264cd6ebb4fa05f8a41fc76841a1b9b6d04f8b3e56eef982e17c5794fe765d"],["15-9273bd6f1a.bin",262144,"9273bd6f1ae1a96a7d0207de16aef9fb0c672ba7a2b28c50b67d88b0d7056ef3"],["16-1a1d6f0d1d.bin",262144,"1a1d6f0d1de70b986e85949849375b81a56e553d4b848322491f22a8e6553423"],["17-0212c144ab.bin",262144,"0212c144ab4e3fc83349ea3c65f6fe06357fcc805dc3d367174b13ea4e9369a9"],["18-a97eb14789.bin",262144,"a97eb14789db6e3c4d380c31fa57dab0983d3c388d25d9a52c67d570cf03822f"],["19-ec9c0494ca.bin",262144,"ec9c0494ca3909f88817fbb01e2987ec57d5d566d1916cf63e8e2d11ec84c2cf"],["20-c6b8751671.bin",262144,"c6b87516715a718b477e58444be7a7e25d3cac559db582d92af812bf5bf70955"],["21-a4cb2fb6b4.bin",262144,"a4cb2fb6b41a878c63502440a9c6af7a977525310a548a16d640238dc9b401b9"],["22-0112a7ac57.bin",46627,"0112a7ac57a3934ceb5f5267404914e2d993f5e2527de8ae5e65937492d16531"]]},"simd":{"length":8689767,"sha256":"3431f70071f3980bf13e638551e9bb333335223e35542ee768db06501f7a26f2","size":2648452,"parts":[["00-8fa3956db5.bin",262144,"8fa3956db59282fffc8e9173e3abaf41dedee86c678a2c7713130ae4578bad8c"],["01-ae5c340398.bin",262144,"ae5c340398d7658cbdf602c87480387f4cb6cc42217cbb723210fa69278107cf"],["02-b003e304a6.bin",262144,"b003e304a6ec90a063f37e8b911a0fe3e31700589454fed5dccf21a63ebe44c1"],["03-c3015c40f8.bin",262144,"c3015c40f8f8fb7d416838f9271bdce84b3524af9aab41589896d46767155b01"],["04-65b8e3ef61.bin",262144,"65b8e3ef613355427c05caf7520dc61a2fdce90ab98fe4ee7ff87158a678af95"],["05-5ee42df932.bin",262144,"5ee42df932db054b3e286588ea49bdff61dae94a717b1e381c32f30024b84e5e"],["06-df8e5f2262.bin",262144,"df8e5f2262576086bf19528e4ca693249a8dec69d568584c072134cf5fe7c7cb"],["07-e677fbeed1.bin",262144,"e677fbeed12b9cd11d27041a1d7ccaa39097b57335fdf7b8d38b6cd4606bcf22"],["08-0868a8ef0f.bin",262144,"0868a8ef0fefe019973ced5368ce144305d2ca047fed1020c6896822071480fc"],["09-e4d2caf576.bin",262144,"e4d2caf576ce8a741f6e5ba8bf4c6cba577496348d2bf350cb84b120c27c3dee"],["10-78abcf41f3.bin",27012,"78abcf41f32f1d516902acd19eedaee5cb80f9d68c36accf6e145f398cba94cb"]]},"plain":{"length":8554370,"sha256":"4d54739714db6b3d0fbdd0608c2824c4ccceaaf279aa4ba160f2eab2663b30f2","size":2644506,"parts":[["00-ad8b2004b7.bin",262144,"ad8b2004b79467ffb22d05318a717b6cccf12d9024b415ea1bb19f1e7ce4d4ed"],["01-7d5c1dc3ff.bin",262144,"7d5c1dc3ffcdd8fe989c312a44c6c11f99df80c250b9975f40f9412bb79a9fb6"],["02-94cc94fc84.bin",262144,"94cc94fc84e28214f96cf0f4063b6f589a8ca5b61526cfb5ad7c6bfb922bfde3"],["03-68a4956dd5.bin",262144,"68a4956dd508c7be81c0a3e614007b5aa597d9c8c1149035843e59198578926f"],["04-418147be23.bin",262144,"418147be23c94a4abd62d6009ef8819fec3a68408605df9b28e8714b544ae760"],["05-cf4beb31bb.bin",262144,"cf4beb31bb569c68c8c3f654ac797d579882de37b42d3fdd67303bfe31ddcfcc"],["06-2c13fc3108.bin",262144,"2c13fc3108f7cdb850dd8df6e12eb8b815d252e832a53a42796b04e956ed44ca"],["07-990bc4a696.bin",262144,"990bc4a69606b881eab41920739222774c32d025fb478a09ed7af7a13b8c24d1"],["08-10260b5590.bin",262144,"10260b5590a42de823838704f83a62bd697a63fb852059978988b0100abf2b76"],["09-1bbff07218.bin",262144,"1bbff0721884bd3a8add0d60c621fca180e79292264689bb437c308df1c8b34c"],["10-c07e0505d3.bin",23066,"c07e0505d3cd1502d4136fb9ecfb6d69b6116577c6f75bae05bdf8499385a69b"]]}};
+
+// 只缓存版本化的模型及运行库压缩片段，不保存任何摄像头内容。
+const liveParts=new Map();
+const partRoot=new URL('./assets/parts/',document.baseURI);
+let partStore, partialRetry=0;
+async function cachedStore(){
+    if(!partStore)partStore=timeout(Promise.resolve().then(()=>caches.open('tree-mobile-gesture-v2')),1500).catch(()=>null);
+    return partStore;
+}
+async function signature(bytes){
+    const sum=await crypto.subtle.digest('SHA-256',bytes);
+    return [...new Uint8Array(sum)].map(i=>i.toString(16).padStart(2,'0')).join('');
+}
+function needsTransfer(signal){
+    if(signal.aborted)throw new DOMException('已取消','AbortError');
+}
+async function restore(url,bytes,hash,store){
+    const saved=liveParts.get(hash);
+    if(saved)return saved;
+    if(!store)return null;
+    try{
+        const raw=await timeout(store.match(url).then(r=>r&&r.arrayBuffer()),1700);
+        if(raw && raw.byteLength===bytes && await signature(raw)===hash){
+            const part=new Uint8Array(raw); liveParts.set(hash,part); return part;
+        }
+    }catch(_){}
+    return null;
+}
+async function savePart(url,data,hash,store){
+    liveParts.set(hash,data);
+    if(!store)return;
+    try{await timeout(store.put(url,new Response(data)),1800)}catch(_){}
+}
+// 单个请求仅在一段时间没有收到任何新字节时中断，整组文件没有倒计时。
+function pullPart(url,expected,signal,attempt,onBytes){
+    return new Promise((resolve,reject)=>{
+        needsTransfer(signal);
+        const source=new URL(url);
+        if(attempt)source.searchParams.set('r',Date.now()+'-'+attempt);
+        const xhr=new XMLHttpRequest();
+        let timer,done=false,last=0;
+        function finish(error,bytes){
+            if(done)return;
+            done=true;
+            clearTimeout(timer);
+            signal.removeEventListener('abort',cancel);
+            xhr.onload=xhr.onerror=xhr.onabort=xhr.onprogress=null;
+            if(error){
+                reject(error);
+                try{xhr.abort()}catch(_){}
+            }else resolve(bytes);
+        }
+        function cancel(){finish(new DOMException('已取消','AbortError'))}
+        function reset(){
+            clearTimeout(timer);
+            timer=setTimeout(()=>finish(new Error('网络停滞')),22000);
+        }
+        xhr.open('GET',source.href,true);
+        xhr.responseType='arraybuffer';
+        xhr.onprogress=e=>{
+            if(done||e.loaded<=last)return;
+            last=e.loaded;reset();onBytes(Math.min(last,expected));
+        };
+        xhr.onload=()=>{
+            if(xhr.status!==200)return finish(new Error('HTTP '+xhr.status));
+            if(!xhr.response || xhr.response.byteLength!==expected)return finish(new Error('数据不完整'));
+            finish(null,new Uint8Array(xhr.response));
+        };
+        xhr.onerror=()=>finish(new Error('网络中断'));
+        xhr.onabort=()=>finish(new Error('网络中断'));
+        signal.addEventListener('abort',cancel,{once:true});
+        reset();
+        try{xhr.send()}catch(_){finish(new Error('网络中断'))}
+    });
+}
+let unpackLibrary=null, unpackTry=0;
+async function fallbackGzip(){
+    if(!unpackLibrary){
+        const path=new URL('./assets/fflate.js',document.baseURI);
+        if(unpackTry++)path.searchParams.set('v',String(unpackTry));
+        unpackLibrary=timeout(import(path.href),45000).catch(e=>{unpackLibrary=null;throw e});
+    }
+    return unpackLibrary;
+}
+
+async function unpack(file,wire){
+    if(typeof DecompressionStream==='function'){
+        try{
+            const stream=new Blob([wire]).stream().pipeThrough(new DecompressionStream('gzip'));
+            const out=new Uint8Array(await new Response(stream).arrayBuffer());
+            if(out.byteLength===file.length && await signature(out)===file.sha256)return out;
+        }catch(_){}
+    }
+    const {gunzipSync}=await fallbackGzip();
+    const data=gunzipSync(wire);
+    if(data.length!==file.length || await signature(data)!==file.sha256)throw new Error('文件校验失败');
+    return data;
+}
+async function getGestureAsset(key,signal){
+    const file=assetList[key],isModel=key==='model', label=isModel?'模型':'引擎';
+    const parts=file.parts, total=parts.length, progress=new Array(total).fill(0);
+    const assembled=new Uint8Array(file.size);
+    const offsets=[0];
+    for(let i=1;i<total;i++)offsets.push(offsets[i-1]+parts[i-1][1]);
+    let cursor=0,complete=0,failed=false,lastPaint=-Infinity;
+    const again=new Map();
+    function paint(force=false){
+        const now=performance.now();
+        if(failed||signal.aborted||(!force&&now-lastPaint<140))return;
+        lastPaint=now;
+        const loaded=progress.reduce((x,y)=>x+y,0);
+        const pct=complete===total?100:Math.min(99,Math.floor(100*loaded/file.size));
+        const tail=again.size?'自动重试 '+[...again.values()][0]+'/2':(loaded/1e6).toFixed(1)+' / '+(file.size/1e6).toFixed(1)+' MB';
+        status('loading',label+' '+pct+'%',(isModel?'① 模型':'② 引擎')+' '+pct+'% · '+tail);
+        preview.style.setProperty('--progress',pct+'%');
+    }
+    paint(true);
+    const store=await cachedStore();
+    needsTransfer(signal);
+    async function worker(){
+        while(!failed && cursor<total){
+            needsTransfer(signal);
+            const index=cursor++, [name,length,hash]=parts[index];
+            const url=new URL(key+'/'+name,partRoot).href;
+            let data=await restore(url,length,hash,store);
+            needsTransfer(signal);
+            if(!data){
+                for(let n=0;n<3;n++){
+                    needsTransfer(signal);
+                    if(failed)return;
+                    if(n){
+                        progress[index]=0;again.set(index,n);paint(true);
+                        await new Promise(r=>setTimeout(r,n===1?700:1700));
+                    }
+                    try{
+                        data=await pullPart(url,length,signal,n+(partialRetry?1:0),b=>{progress[index]=b;paint()});
+                        if(data.length!==length || await signature(data)!==hash)throw new Error('分段校验失败');
+                        await savePart(url,data,hash,store);
+                        again.delete(index);break;
+                    }catch(e){
+                        needsTransfer(signal);
+                        if(n===2){
+                            failed=true;
+                            const reason=/^(HTTP |网络|响应异常|数据不完整|分段校验)/.test(e.message)?e.message:'读取失败';
+                            const problem=new Error(reason);
+                            problem.report=label+' '+reason;
+                            problem.action=label+'已完成 '+complete+'/'+total+' · 点重试继续';
+                            throw problem;
+                        }
+                    }
+                }
+            }
+            needsTransfer(signal);
+            if(failed)return;
+            assembled.set(data,offsets[index]);progress[index]=length;complete++;paint(true);
+        }
+    }
+    await Promise.all([worker(),worker(),worker()]);
+    needsTransfer(signal);
+    status('loading','校验'+label+'…','正在解压并校验'+label);
+    try{return await timeout(unpack(file,assembled),55000)}
+    catch(e){
+        const error=new Error('UNPACK');
+        error.report=label+'解压失败'; error.action='请在 Safari 打开后重试'; throw error;
+    }
+}
+
 const stopStream=s=>s.getTracks().forEach(t=>t.stop());
 async function startGesture(){
     if(phase!=='idle'&&phase!=='error')return;
     if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia){
         status('error','相机接口不可用','请在 Safari 或 Chrome 打开 HTTPS 页面');return;
+    }
+    if(!window.crypto?.subtle){
+        status('error','无法校验文件','请用 Safari 或 Chrome 打开此页面');return;
     }
     const session=++generation, valid=()=>session===generation;
     const aborter=new AbortController();controller=aborter;
@@ -562,27 +741,27 @@ async function startGesture(){
         if(!valid())return;
         stage='library';status('loading','准备识别组件…','正在加载手势组件');
         const root=new URL('./assets/',document.baseURI);
-        const liburl=new URL('vision_bundle.js',root);
+        const liburl=new URL('vision_mobile.js',root);
         if(assetProblem)liburl.searchParams.set('retry',String(++moduleSeq));
-        const {FilesetResolver,HandLandmarker}=await timeout(import(liburl.href),20000);
+        const {FilesetResolver,HandLandmarker}=await timeout(import(liburl.href),60000);
         if(!valid())return;
         const wasm=await timeout(FilesetResolver.forVisionTasks(new URL('wasm',root).href),8000);
         if(!valid())return;
-        stage='model';status('loading','加载手势模型…','首次加载约 8 MB');
-        const bytes=await timeout((async()=>{
-            const resp=await fetch(new URL('hand_landmarker.task',root),{signal:aborter.signal,cache:assetProblem?'reload':'default'});
-            if(!resp.ok)throw new Error('HTTP '+resp.status);
-            const a=new Uint8Array(await resp.arrayBuffer());
-            if(a.byteLength!==7819105||a[0]!==0||a[1]!==0||a[2]!==80||a[3]!==75)throw new Error('INCOMPLETE_MODEL');
-            return a;
-        })(),30000);
+        assetProblem=false;
+        stage='model';
+        const bytes=await getGestureAsset('model',aborter.signal);
         if(!valid())return;
+        stage='wasm';
+        const wasmBytes=await getGestureAsset(wasm.wasmBinaryPath.includes('nosimd')?'plain':'simd',aborter.signal);
+        if(!valid())return;
+        wasm.wasmBinary=wasmBytes.buffer;
+        partialRetry=0;
         stage='runtime';status('loading','启动识别引擎…','正在准备本机识别');
         // 优先 CPU，避免在微信内与 Three.js 争用 WebGL 上下文。
         const engine=await timeout(HandLandmarker.createFromOptions(wasm,{
             canvas:document.createElement('canvas'),baseOptions:{modelAssetBuffer:bytes,delegate:'CPU'},runningMode:'VIDEO',numHands:1,
             minHandDetectionConfidence:0.45,minHandPresenceConfidence:0.45,minTrackingConfidence:0.45
-        }),35000,m=>m.close());
+        }),60000,m=>m.close());
         if(!valid()){engine.close();return}
         handLandmarker=engine; assetProblem=false;
         status('testing','检查画面…','等待第一帧识别结果');
@@ -596,8 +775,11 @@ async function startGesture(){
             else stopGesture('相机未能连接','请关闭占用相机的页面后重试');
         }else if(stage==='video')stopGesture('预览未能播放','请点重试，或用 Safari 打开');
         else{
-            assetProblem=true;
-            if(stage==='model')stopGesture('手势模型加载失败','请切换网络，点「重试手势」');
+            assetProblem=stage==='library';
+            if(stage==='model'||stage==='wasm'){
+                partialRetry++;
+                stopGesture(e.report||(stage==='model'?'模型读取失败':'引擎读取失败'),e.action||'点重试继续，或用 Safari 打开');
+            }
             else if(stage==='library')stopGesture('识别组件加载失败','请检查网络后重试');
             else stopGesture('识别引擎启动失败','请重试，或用 Safari 或 Chrome 打开');
         }
