@@ -1,0 +1,38 @@
+2027 掌上烟火 · 手机版
+
+直接打开
+https://lanjiehu521-boop.github.io/christmas-tree-v17.6/mobile-test/fireworks.html
+
+点按放烟花，滑动连放。点「花型」预览并选择 11 种花型或随机混放。
+「文字烟花」支持 12 字、5 种颜色和循环燃放，切换花型即可退出。
+「视频背景」可从本机选择视频，可调暗、暂停、切换完整或铺满画面，也可以关闭自动燃放。
+视频在本机静音循环。若浏览器不支持该视频，可尝试 H.264 编码的 MP4。
+「净屏」隐藏控件，轻点画面恢复。「跨年倒数」播放独立的 2027 烟花表演。
+
+手势
+点「开启手势」允许前置摄像头，首次使用按设备载入约 17.6 MB 的识别组件。
+张掌放金柳，剪刀手放爱心，单食指放五星，OK 放光环，伸食指、中指和无名指放蝴蝶。
+握拳复位，张掌挥动连发。「手势表」可将任一手势改绑为文字烟花或其他花型。
+若应用内浏览器无法启动摄像头，可在系统浏览器打开上方地址。点按和视频背景无需开启手势。
+
+本机数据
+页面不上传相机画面、自选视频或自定义文字，不申请麦克风。
+只在本机浏览器记住手势绑定。刷新后清除已选视频，文字恢复为「新年快乐」。
+转发网址或二维码只分享网页。
+
+本页为独立烟火演示，复用同目录下既有的手势识别组件。运行库许可和来源如下。
+
+Hand tracking components
+
+Google MediaPipe Tasks Vision for Web 0.10.3
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.3
+vision_bundle.js, wasm/vision_wasm_internal.{js,wasm},
+wasm/vision_wasm_nosimd_internal.{js,wasm}
+
+Google MediaPipe Hand Landmarker, float16/1
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+SHA-256 fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+
+The MediaPipe runtime is distributed with its Apache 2.0 license and
+accompanying attribution notices in assets/MEDIAPIPE-LICENSE.txt.
+The runtime and model files are unmodified.
